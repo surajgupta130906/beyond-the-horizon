@@ -85,3 +85,12 @@ $('contact-form').addEventListener('submit', async e => {
         b.disabled = false;
     }
 });
+
+// Delegated feedback also covers dynamically generated skill chips and tabs.
+const motionAllowed=()=>!document.body.classList.contains('paused')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function ripple(e){if(!motionAllowed())return;const el=e.target.closest('.btn,button,.chips span');if(!el||el.disabled)return;const r=el.getBoundingClientRect(),dot=document.createElement('span');dot.className='interaction-ripple';dot.setAttribute('aria-hidden','true');const size=Math.hypot(r.width,r.height)*2;Object.assign(dot.style,{width:size+'px',height:size+'px',left:(e.detail===0?r.width/2:e.clientX-r.left)+'px',top:(e.detail===0?r.height/2:e.clientY-r.top)+'px'});el.append(dot);dot.addEventListener('animationend',()=>dot.remove(),{once:true});setTimeout(()=>dot.remove(),800)}
+document.addEventListener('click',ripple);
+if('IntersectionObserver' in window){const headings=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){if(motionAllowed())e.target.classList.add('heading-arrived');headings.unobserve(e.target)}},{threshold:.3});document.querySelectorAll('main h2,footer h2').forEach(h=>headings.observe(h))}
+import('./universe.js').catch(console.warn);
+const clue=$('satellite-clue'),message=$('satellite-message');clue.addEventListener('click',()=>message.showModal());message.addEventListener('close',()=>{if(clue.classList.contains('in-orbit'))clue.focus()});
+const demo=$('demo-phase'),copy=$('demo-copy'),preview=demo.closest('.ai-preview');const phases=[['01 / PROMPT INPUT','Luxury perfume bottle with cinematic blue lighting.'],['02 / PROMPT ENHANCEMENT','Brushed metal cap, glass reflections, dramatic blue rim lighting.'],['03 / VISUAL PREVIEW','Illustrative product composition ΓÇö generation workflow complete.']];let phase=0;setInterval(()=>{if(document.hidden||!motionAllowed()||(preview.checkVisibility&&!preview.checkVisibility())||preview.getBoundingClientRect().bottom<0||preview.getBoundingClientRect().top>innerHeight)return;phase=(phase+1)%3;demo.textContent=phases[phase][0];copy.textContent=phases[phase][1];preview.dataset.phase=phase},2600);
